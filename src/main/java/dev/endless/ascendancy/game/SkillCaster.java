@@ -17,10 +17,12 @@ final class SkillCaster {
     static boolean isCasting(ServerPlayer player){return CASTING.get()==player;}
     static int cast(ServerPlayer player){
         if(!EndlessAscendancy.ENABLE_SKILLS.get())return fail(player,"Skills are disabled.");
-        if(!player.getMainHandItem().is(EndlessAscendancy.FOCUS.get()))return fail(player,"Hold an Invocation Focus in your main hand.");
         if(!player.isAlive()||player.isSpectator())return 0;
         var profile=new PlayerProfile(player);
         var skill=profile.skill();
+        var required=profile.selectedSkill().weapon();
+        if(!player.getMainHandItem().is(WeaponTags.of(required)))
+            return fail(player,"This skill requires a "+required.display()+" weapon in your main hand.");
         var totals=GameHooks.totals(player);
         int mana=Math.max(1,(int)Math.ceil(skill.mana()*(1-totals.get(Stat.EFFICIENCY))));
         int cooldown=Math.max(1,(int)Math.ceil(skill.cooldown()*(1-totals.get(Stat.HASTE))));

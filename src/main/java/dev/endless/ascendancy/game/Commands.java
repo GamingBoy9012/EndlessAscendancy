@@ -5,6 +5,8 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import dev.endless.ascendancy.EndlessAscendancy;
 import dev.endless.ascendancy.core.*;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.ClickEvent;
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
 import net.minecraft.commands.CommandSourceStack;
@@ -17,6 +19,10 @@ final class Commands {
             .executes(c->help(c.getSource().getPlayerOrException()))
             .then(literal("profile").executes(c->profile(c.getSource().getPlayerOrException())))
             .then(literal("stats").executes(c->stats(c.getSource().getPlayerOrException())))
+            .then(literal("class")
+                .executes(c->classMenu(c.getSource().getPlayerOrException()))
+                .then(literal("choose").then(argument("name",StringArgumentType.word()).suggests((c,b)->suggest(b,Classes.Archetype.values()))
+                    .executes(c->chooseClass(c.getSource().getPlayerOrException(),StringArgumentType.getString(c,"name"))))))
             .then(literal("infuse").executes(c->infuse(c.getSource().getPlayerOrException())))
             .then(literal("cast").executes(c->SkillCaster.cast(c.getSource().getPlayerOrException())))
             .then(literal("challenge")
@@ -25,19 +31,9 @@ final class Commands {
                 .then(literal("pause").executes(c->{var p=c.getSource().getPlayerOrException();new PlayerProfile(p).setContractActive(false);return tell(p,"Contract paused. Progress retained.");})))
             .then(literal("skill")
                 .executes(c->skillInfo(c.getSource().getPlayerOrException()))
-                .then(literal("set")
-                    .then(argument("form",StringArgumentType.word()).suggests((c,b)->suggest(b,Skills.Form.values()))
-                        .then(argument("element",StringArgumentType.word()).suggests((c,b)->suggest(b,Skills.Element.values()))
-                            .then(argument("tempo",StringArgumentType.word()).suggests((c,b)->suggest(b,Skills.Tempo.values()))
-                                .then(argument("rune",StringArgumentType.word()).suggests((c,b)->suggest(b,Skills.Rune.values()))
-                                    .executes(c->{
-                                        var player=c.getSource().getPlayerOrException();
-                                        try{
-                                            var pattern=Skills.Pattern.parse(StringArgumentType.getString(c,"form"),StringArgumentType.getString(c,"element"),StringArgumentType.getString(c,"tempo"),StringArgumentType.getString(c,"rune"));
-                                            new PlayerProfile(player).setSkill(pattern);
-                                            return tell(player,"Equipped "+pattern.id());
-                                        }catch(IllegalArgumentException e){return tell(player,"Invalid skill components. Use tab completion or /ea skill.");}
-                                    })))))));
+                .then(literal("next").executes(c->nextSkill(c.getSource().getPlayerOrException())))
+                .then(literal("select").then(argument("index",com.mojang.brigadier.arguments.IntegerArgumentType.integer(1,3))
+                    .executes(c->selectSkill(c.getSource().getPlayerOrException(),com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c,"index"))))));
         dispatcher.register(root);
     }
     private static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggest(com.mojang.brigadier.suggestion.SuggestionsBuilder b,Enum<?>[] values){
@@ -46,7 +42,7 @@ final class Commands {
     }
     private static int tell(ServerPlayer p,String message){p.sendSystemMessage(Component.literal(message));return 1;}
     private static int help(ServerPlayer p){
-        return tell(p,"Endless Ascendancy: /ea profile | /ea stats | /ea infuse | /ea skill | /ea cast | /ea challenge start");
+        return tell(p,"Endless Ascendancy: /ea profile | /ea class | /ea skill next | /ea cast | /ea stats | /ea infuse | /ea challenge start");
     }
     private static int profile(ServerPlayer p){
         var profile=new PlayerProfile(p);
@@ -80,10 +76,50 @@ final class Commands {
         };
         return tell(p,"Contract "+spec.rank()+" ["+(profile.contractActive()?"active":"paused")+"] "+objective+": "+profile.kills()+"/"+spec.target()+" | Rewards "+spec.rewardXp()+" XP, "+spec.rewardEssence()+" essence");
     }
+    private static int classMenu(ServerPlayer p){
+        var profile=new PlayerProfile(p);
+        p.sendSystemMessage(Component.literal("Choose your class — each class has a fixed three-skill kit:").withStyle(ChatFormatting.GOLD));
+        for(var archetype:Classes.Archetype.values()){
+            var line=Component.literal(archetype.title()+" — "+archetype.description()+" [Select]");
+            line=line.withStyle(style->style.withColor(archetype==profile.archetype()?ChatFormatting.GREEN:ChatFormatting.AQUA)
+                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,"/ea class choose "+archetype.name().toLowerCase(Locale.ROOT))));
+            p.sendSystemMessage(line);
+        }
+        return skillInfo(p);
+    }
+    private static int chooseClass(ServerPlayer p,String name){
+        try{
+            var archetype=Classes.Archetype.parse(name);
+            new PlayerProfile(p).selectClass(archetype);
+            p.sendSystemMessage(Component.literal("Class selected: "+archetype.title()+". Your active skill is "+archetype.skill(0).name()+".").withStyle(ChatFormatting.GREEN));
+            return classMenu(p);
+        }catch(IllegalArgumentException e){return tell(p,"Unknown class. Use /ea class and click one of its choices.");}
+    }
+    private static int nextSkill(ServerPlayer p){
+        var profile=new PlayerProfile(p);
+        profile.selectSkill(profile.skillIndex()+1);
+        var skill=profile.selectedSkill();
+        return tell(p,"Active skill: "+skill.name()+" — requires #endless_ascendancy:"+skill.weapon().path());
+    }
+    private static int selectSkill(ServerPlayer p,int oneBased){
+        var profile=new PlayerProfile(p);
+        if(oneBased>profile.archetype().skills().size())return tell(p,"That skill slot is not in this class kit.");
+        profile.selectSkill(oneBased-1);
+        return skillInfo(p);
+    }
     private static int skillInfo(ServerPlayer p){
-        var pattern=new PlayerProfile(p).skill();
-        tell(p,"Current skill: "+pattern.id()+" | Range "+pattern.range()+" | Mana "+pattern.mana()+" | Cooldown "+pattern.cooldown()+" ticks");
-        tell(p,"/ea skill set <bolt|fan|nova> <force|ember|frost|venom|drain> <rapid|balanced|heavy> <amplify|economize|reach|execute>");
-        return tell(p,"Craft an Invocation Focus and right click in the air to cast; /ea cast is an alternative.");
+        var profile=new PlayerProfile(p);
+        var skill=profile.selectedSkill();
+        p.sendSystemMessage(Component.literal("Class: "+profile.archetype().title()+" | active skill "+(profile.skillIndex()+1)+"/"+profile.archetype().skills().size()+": "+skill.name()).withStyle(ChatFormatting.GOLD));
+        p.sendSystemMessage(Component.literal(skill.description()+" | weapon tag #endless_ascendancy:"+skill.weapon().path()));
+        for(int i=0;i<profile.archetype().skills().size();i++){
+            final int slot=i;
+            var option=profile.archetype().skill(slot);
+            var line=Component.literal((i==profile.skillIndex()?"▶ ":"")+"["+(i+1)+"] "+option.name()+" — "+option.description());
+            line=line.withStyle(style->style.withColor(slot==profile.skillIndex()?ChatFormatting.GREEN:ChatFormatting.AQUA)
+                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,"/ea skill select "+(slot+1))));
+            p.sendSystemMessage(line);
+        }
+        return tell(p,"Hold a matching tagged weapon and right-click, or use /ea cast. Use /ea skill next to rotate skills.");
     }
 }

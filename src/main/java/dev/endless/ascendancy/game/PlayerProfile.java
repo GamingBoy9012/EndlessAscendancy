@@ -15,6 +15,7 @@ final class PlayerProfile {
         if(!root.contains(KEY)){
             CompoundTag fresh=new CompoundTag();
             fresh.putInt("schema",1); fresh.putInt("level",1); fresh.putInt("rank",1);
+            fresh.putString("class","VANGUARD");fresh.putInt("skill_index",0);
             fresh.putLong("seed",player.getUUID().getMostSignificantBits() ^ player.getUUID().getLeastSignificantBits());
             fresh.putDouble("mana",100); fresh.putLong("mana_clock",clock());
             root.put(KEY,fresh);
@@ -38,14 +39,15 @@ final class PlayerProfile {
     void awardEssence(long amount){long old=essence();data.putLong("essence",amount>Long.MAX_VALUE-old?Long.MAX_VALUE:old+amount);}
     boolean spendEssence(long amount){if(essence()<amount)return false;data.putLong("essence",essence()-amount);return true;}
     int awardXp(long amount){var next=Progression.addXp(level(),xp(),amount);data.putInt("level",next.level());data.putLong("xp",next.xp());return next.levelsGained();}
-    Skills.Pattern skill(){
-        try{return Skills.Pattern.parse(data.getString("form"),data.getString("element"),data.getString("tempo"),data.getString("rune"));}
-        catch(IllegalArgumentException ignored){return Skills.Pattern.starter();}
+    Classes.Archetype archetype(){
+        try{return Classes.Archetype.parse(data.getString("class"));}
+        catch(IllegalArgumentException ignored){return Classes.Archetype.VANGUARD;}
     }
-    void setSkill(Skills.Pattern skill){
-        data.putString("form",skill.form().name());data.putString("element",skill.element().name());
-        data.putString("tempo",skill.tempo().name());data.putString("rune",skill.rune().name());
-    }
+    int skillIndex(){return Math.floorMod(data.getInt("skill_index"),archetype().skills().size());}
+    Classes.Skill selectedSkill(){return archetype().skill(skillIndex());}
+    void selectClass(Classes.Archetype archetype){data.putString("class",archetype.name());data.putInt("skill_index",0);}
+    void selectSkill(int index){data.putInt("skill_index",Math.floorMod(index,archetype().skills().size()));}
+    Skills.Pattern skill(){return selectedSkill().pattern();}
     double mana(){long now=clock(),last=data.getLong("mana_clock");
         double value=Math.clamp(data.getDouble("mana")+Math.max(0,now-last)*.16,0,100);
         data.putDouble("mana",value);data.putLong("mana_clock",now);return value;}

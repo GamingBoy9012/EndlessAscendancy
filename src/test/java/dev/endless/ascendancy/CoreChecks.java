@@ -36,6 +36,17 @@ public final class CoreChecks {
             check(pattern.mana()>0&&pattern.cooldown()>0&&pattern.damage(1,false)>0,"valid skill");
         }
         check(patterns.size()==Skills.combinationCount(),"skill catalog count");
+        check(Classes.Archetype.values().length==4,"four unique classes");
+        check(Classes.skillCount()==12,"three fixed skills per class");
+        var classWeapons=EnumSet.noneOf(Classes.WeaponTag.class);
+        for(var archetype:Classes.Archetype.values()){
+            check(classWeapons.add(archetype.weapon()),"class weapon identity");
+            check(archetype.skills().size()==3,"fixed class skill count");
+            for(var skill:archetype.skills()){
+                check(skill.weapon()==archetype.weapon(),"skill weapon tag matches class");
+                check(skill.name()!=null&&!skill.name().isBlank(),"skill has a name");
+            }
+        }
         var level=Progression.addXp(1,0,70);check(level.level()==2&&level.xp()==0,"level boundary");
         level=Progression.addXp(1,0,159);check(level.level()==2&&level.xp()==89,"carry XP");
         level=Progression.addXp(1,0,160);check(level.level()==3&&level.xp()==0,"multiple level gain");
@@ -45,6 +56,6 @@ public final class CoreChecks {
             check(challenge.equals(Challenges.generate(5,i)),"deterministic challenge");
             check(challenge.target()>0&&challenge.rewardEssence()>0,"challenge values");
         }
-        System.out.println("PASS: 100,000 gear generations ("+count+" rolls), "+identities.size()+" affix identities, "+patterns.size()+" skill patterns, 10,000 challenge ranks, XP overflow and affix predicates.");
+        System.out.println("PASS: 100,000 gear generations ("+count+" rolls), "+identities.size()+" affix identities, "+patterns.size()+" skill patterns, "+Classes.skillCount()+" fixed class skills, 10,000 challenge ranks, XP overflow and affix predicates.");
     }
 }

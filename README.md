@@ -2,7 +2,7 @@
 
 Original NeoForge action-RPG overhaul for Minecraft 1.21.1. The long-term design is inspired by loot-driven ARPGs, but does not reproduce their content, assets, classes, levels, or interfaces.
 
-**Development milestone:** 0.1.0 Foundation (development preview). The independent rule engine has passed its tests, and the first GitHub CI run compiled the NeoForge source and created the mod JAR. Use a successful workflow release for installation; in-game verification is still required.
+**Development milestone:** 0.2.0 Classes and Skill Tags (development preview). The independent rule engine has passed its tests, and the first GitHub CI run compiled the NeoForge source and created the mod JAR. Use a successful workflow release for installation; in-game verification is still required.
 
 ## Download development builds
 
@@ -51,10 +51,10 @@ The first Gradle import downloads dependencies and prepares Minecraft; allow it 
 8. Set a composite skill using TAB completion. Example: `/ea skill set nova frost rapid reach`.
 9. Start a generated contract with `/ea challenge start`. Check progress with `/ea challenge`. Completion grants XP, essence, and the next rank.
 
-### Initial mechanics (not the promised final scale)
+### Initial mechanics
 
 - 10 affix effects × 6 conditions = 60 distinct modifier identities. Four rarity tiers, one through four affixes per piece, contextual magnitude scaling, capped aggregate bonuses.
-- 3 delivery forms × 5 effect families × 3 pacing choices × 4 runes = 180 supported skill patterns. The dimensions are behaviorally meaningful; magnitude rolls are not counted as new identities.
+- Four classes with three fixed skills each. Each class skill declares a required item tag: `#endless_ascendancy:weapons/sword`, `axe`, `bow`, or `focus`. Skill choice is stored per player and survives relogging.
 - Separate RPG XP and level track; profile persisted, copied on player clone. Mana regeneration is lazy (computed only on demand), not tick-driven.
 - Four contract objective templates (any hostile, underground, night, direct skill kills), selected deterministically per rank. Rewards and kill targets vary by rank, but this is not yet a fully escalating procedural dungeon system.
 - Practical numerical safety caps; this release does not claim limitless meaningful power yet.
@@ -68,7 +68,11 @@ The first Gradle import downloads dependencies and prepares Minecraft; allow it 
 | /ea stats | Active affix totals |
 | /ea infuse | Spend essence to roll current damageable item |
 | /ea skill | Current skill and component options |
-| /ea skill set bolt ember balanced execute | Choose skill pattern |
+| /ea class | Open clickable class selection menu |
+| /ea class choose ranger | Select a fixed class kit |
+| /ea skill | View and choose the class skills |
+| /ea skill select 2 | Select a skill from the current class kit |
+| /ea skill next | Cycle through the fixed skills |
 | /ea cast | Cast equipped pattern while holding focus |
 | /ea challenge | Contract details |
 | /ea challenge start | Resume or start current contract |

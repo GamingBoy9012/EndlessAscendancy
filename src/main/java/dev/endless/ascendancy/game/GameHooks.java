@@ -27,8 +27,13 @@ public final class GameHooks {
     @SubscribeEvent public void clone(PlayerEvent.Clone event){PlayerProfile.copy(event.getOriginal(),event.getEntity());}
     @SubscribeEvent public void commands(RegisterCommandsEvent event){Commands.register(event.getDispatcher());}
     @SubscribeEvent public void rightClick(PlayerInteractEvent.RightClickItem event){
-        if(event.getHand()==InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer player
-           && player.getMainHandItem().is(EndlessAscendancy.FOCUS.get()))SkillCaster.cast(player);
+        if(event.getHand()==InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer player){
+            var profile=new PlayerProfile(player);
+            if(player.getMainHandItem().is(WeaponTags.of(profile.selectedSkill().weapon()))){
+                SkillCaster.cast(player);
+                event.setCanceled(true);
+            }
+        }
     }
     @SubscribeEvent(priority=EventPriority.LOW)
     public void incoming(LivingIncomingDamageEvent event){
