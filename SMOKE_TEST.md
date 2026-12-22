@@ -1,6 +1,6 @@
 # Foundation validation
 
-## Completed in this environment
+## Completed validation
 - Java core compiled and ran independently using the installed Java 21 compiler module.
 - 100,000 deterministic gear generation iterations (148,570 rolled modifiers), all 60 affix identities reachable, no same-stat duplicates within a generated gear piece, and magnitude bounds checked.
 - All 180 skill pattern IDs were generated, parsed and round-tripped.
@@ -10,7 +10,7 @@
 - Recipe and language/model JSON parsed.
 
 ## Still required
-The Gradle wrapper could not download its distribution because the Java network connection was unavailable in the execution environment. No successful NeoForge compilation or Minecraft runtime test occurred.
+The local execution environment could not download Gradle dependencies. The first GitHub CI run successfully compiled NeoForge source, processed resources, created a JAR, and compiled the test source; its final build failed at Gradle test discovery because the independent tests are a main-method runner. The build now wires that runner into the Gradle check lifecycle. A successful build and an actual Minecraft runtime smoke test are required before calling this production-ready.
 
 After `gradlew.bat build` succeeds, run the development client and verify:
 - Mod loads in the client and dedicated server; no example mod registration remains.

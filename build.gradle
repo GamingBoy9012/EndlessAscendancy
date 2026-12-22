@@ -188,3 +188,20 @@ idea {
         downloadJavadoc = true
     }
 }
+
+// Dependency-free deterministic core checks use main(), rather than a JUnit engine.
+// Keep Gradle's standard test task available for future test frameworks, and
+// require the real core checks as part of every normal build.
+tasks.named('test', Test).configure {
+    failOnNoDiscoveredTests = false
+}
+def coreChecks = tasks.register('coreChecks', JavaExec) {
+    group = 'verification'
+    description = 'Runs deterministic core rules and generation checks.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass.set('dev.endless.ascendancy.CoreChecks')
+}
+tasks.named('check').configure {
+    dependsOn coreChecks
+}

@@ -2,7 +2,7 @@
 
 Original NeoForge action-RPG overhaul for Minecraft 1.21.1. The long-term design is inspired by loot-driven ARPGs, but does not reproduce their content, assets, classes, levels, or interfaces.
 
-**Development milestone:** 0.1.0 Foundation (source preview). The independent rule engine has passed its tests. The Minecraft/NeoForge integration still requires a successful Gradle build and game smoke test; no compiled or installable mod JAR is claimed in this archive.
+**Development milestone:** 0.1.0 Foundation (development preview). The independent rule engine has passed its tests, and the first GitHub CI run compiled the NeoForge source and created the mod JAR. Use a successful workflow release for installation; in-game verification is still required.
 
 ## Download development builds
 
