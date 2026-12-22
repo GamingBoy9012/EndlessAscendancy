@@ -240,6 +240,6 @@ public final class AscendancyScreen extends Screen {
         dy=wrap(g,String.format(Locale.ROOT,"+%.1f%% %s per rank",selectedNode.perRank*100,selectedNode.stat.label),dx,dy,dw,LIGHT,2)+2;
         if(selectedNode.requiredPrior>0&&dy<top+panelH-77)
             wrap(g,"Requires "+selectedNode.requiredPrior+" earlier "+path.title+" ranks ("+Mastery.prior(v.masteryRanks(),selectedNode)+")",dx,dy,dw,MUTED,2);
-        else if(!v.masteryEnabled&&dy<top+panelH-77)clipped(g,"Mastery disabled by server",dx,dy,dw,0xFFF39B87);
+        else if(!v.masteryEnabled()&&dy<top+panelH-77)clipped(g,"Mastery disabled by server",dx,dy,dw,0xFFF39B87);
     }
 }
