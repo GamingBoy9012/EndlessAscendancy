@@ -1,1 +1,86 @@
-# EndlessAscendancy
+# Endless Ascendancy — Foundation
+
+Original NeoForge action-RPG overhaul for Minecraft 1.21.1. The long-term design is inspired by loot-driven ARPGs, but does not reproduce their content, assets, classes, levels, or interfaces.
+
+**Development milestone:** 0.1.0 Foundation (source preview). The independent rule engine has passed its tests. The Minecraft/NeoForge integration still requires a successful Gradle build and game smoke test; no compiled or installable mod JAR is claimed in this archive.
+
+## Download development builds
+
+GitHub Actions compiles the mod on pushes to `main` and manual workflow runs. Successful builds upload `EndlessAscendancy-jar` to the workflow artifacts and attach `EndlessAscendancy.jar` to a development prerelease.
+
+- [Development releases](https://github.com/GamingBoy9012/EndlessAscendancy/releases)
+- [Build status and artifacts](https://github.com/GamingBoy9012/EndlessAscendancy/actions)
+
+These builds are development previews; a successful compile is not proof of in-game compatibility.
+
+## Build locally (Windows CMD)
+
+Install a 64-bit Java 21 JDK and use an internet connection able to access Gradle, Maven, and Minecraft dependency repositories. Extract this ZIP to a local folder outside OneDrive if possible; do not reuse a previous project's .gradle folder.
+
+Open Command Prompt inside the extracted `EndlessAscendancy` folder:
+
+```cmd
+java -version
+scripts\test-core.cmd
+gradlew.bat build
+```
+
+The completed build puts the mod JAR in `build\libs\`. Only install the generated mod JAR after the build succeeds. To launch an isolated development client:
+
+```cmd
+gradlew.bat runClient
+```
+
+For a dedicated test server:
+
+```cmd
+gradlew.bat runServer
+```
+
+The first Gradle import downloads dependencies and prepares Minecraft; allow it to finish. Import the root Gradle project into IntelliJ IDEA if developing it. If using a proper NeoForge profile, put the generated JAR in the profile's mods folder on both client and server. This source archive itself is not a mod JAR.
+
+## First playable loop
+
+1. Open a survival world in the development client.
+2. Run `/ea` to see commands, and `/ea profile` to see RPG level, experience, essence, contract rank and mana.
+3. Kill hostile mobs. Gain RPG experience and essence without modifying vanilla XP. Eligible kills have a configurable chance of producing one affixed gear item.
+4. Equip the gear and view its affix tooltip. Use `/ea stats` to see currently active bonuses.
+5. Hold a single damageable item and run `/ea infuse` to generate or reforge affixes for 8 essence. Existing enchantments and other custom item data are preserved.
+6. Craft an Invocation Focus: amethyst shard, redstone, and stick in a vertical line (in that order). The item also appears on the mod's creative tab.
+7. Hold the focus in your main hand and right click toward a hostile mob in range (or run `/ea cast`). Right click in the air to avoid interacting with blocks.
+8. Set a composite skill using TAB completion. Example: `/ea skill set nova frost rapid reach`.
+9. Start a generated contract with `/ea challenge start`. Check progress with `/ea challenge`. Completion grants XP, essence, and the next rank.
+
+### Initial mechanics (not the promised final scale)
+
+- 10 affix effects × 6 conditions = 60 distinct modifier identities. Four rarity tiers, one through four affixes per piece, contextual magnitude scaling, capped aggregate bonuses.
+- 3 delivery forms × 5 effect families × 3 pacing choices × 4 runes = 180 supported skill patterns. The dimensions are behaviorally meaningful; magnitude rolls are not counted as new identities.
+- Separate RPG XP and level track; profile persisted, copied on player clone. Mana regeneration is lazy (computed only on demand), not tick-driven.
+- Four contract objective templates (any hostile, underground, night, direct skill kills), selected deterministically per rank. Rewards and kill targets vary by rank, but this is not yet a fully escalating procedural dungeon system.
+- Practical numerical safety caps; this release does not claim limitless meaningful power yet.
+
+### Controls
+
+| Command | Function |
+| --- | --- |
+| /ea | Help |
+| /ea profile | RPG profile and resources |
+| /ea stats | Active affix totals |
+| /ea infuse | Spend essence to roll current damageable item |
+| /ea skill | Current skill and component options |
+| /ea skill set bolt ember balanced execute | Choose skill pattern |
+| /ea cast | Cast equipped pattern while holding focus |
+| /ea challenge | Contract details |
+| /ea challenge start | Resume or start current contract |
+| /ea challenge pause | Pause without losing progress |
+
+## Compatibility and performance
+
+- No mandatory additional mods, mixins, coremods, global entity scans, or custom worldgen in this milestone.
+- Server-owned state, namespaced item custom data. Existing item components are preserved. Affixes can be infused into damageable equipment from other mods, subject to that item's behavior.
+- Prefer enhancing an existing eligible drop before injecting fallback gear. Config option disables fallback gear injection and can disable affixes, skills or contracts.
+- Only hostile mobs implementing Minecraft's Enemy interface are eligible in this version. Modded mobs that don't use that marker may need an adapter.
+- No per-entity persistent state, per-entity tick or pre-generated combinatorial catalog. Skill target queries are local to a cast. No dependency on client timing or client-sent damage.
+- Forge/NeoForge event handlers can interact with other mods; real compatibility, profiling, death handling, multiplayer and balance must be verified on an actual installation before calling this production-ready.
+
+See PROJECT_PLAN.md for long-term implementation strategy and SMOKE_TEST.md for the first game validation checklist. Template origin: official NeoForge Mod Developer Kit using ModDevGradle. Template licensing is retained in TEMPLATE_LICENSE.txt.

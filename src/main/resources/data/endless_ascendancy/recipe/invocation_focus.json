@@ -1,0 +1,7 @@
+{
+  "type":"minecraft:crafting_shaped",
+  "category":"equipment",
+  "pattern":[" A "," R "," S "],
+  "key":{"A":{"item":"minecraft:amethyst_shard"},"R":{"item":"minecraft:redstone"},"S":{"item":"minecraft:stick"}},
+  "result":{"id":"endless_ascendancy:invocation_focus","count":1}
+}

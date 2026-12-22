@@ -1,0 +1,58 @@
+package dev.endless.ascendancy.game;
+
+import dev.endless.ascendancy.core.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+
+final class PlayerProfile {
+    static final String KEY="endless_ascendancy_profile";
+    private final CompoundTag data;
+    private final ServerPlayer player;
+    PlayerProfile(ServerPlayer player){
+        this.player=player;
+        CompoundTag root=player.getPersistentData();
+        if(!root.contains(KEY)){
+            CompoundTag fresh=new CompoundTag();
+            fresh.putInt("schema",1); fresh.putInt("level",1); fresh.putInt("rank",1);
+            fresh.putLong("seed",player.getUUID().getMostSignificantBits() ^ player.getUUID().getLeastSignificantBits());
+            fresh.putDouble("mana",100); fresh.putLong("mana_clock",clock());
+            root.put(KEY,fresh);
+        }
+        data=root.getCompound(KEY);
+    }
+    static void copy(Player source,Player destination){
+        if(source.getPersistentData().contains(KEY)) destination.getPersistentData().put(KEY,source.getPersistentData().getCompound(KEY).copy());
+    }
+    private long clock(){return player.getServer().overworld().getGameTime();}
+    int level(){return Math.clamp(data.getInt("level"),1,Progression.MAX_LEVEL);}
+    long xp(){return Math.max(0,data.getLong("xp"));}
+    long essence(){return Math.max(0,data.getLong("essence"));}
+    int rank(){return Math.clamp(data.getInt("rank"),1,Progression.MAX_LEVEL);}
+    int kills(){return Math.max(0,data.getInt("contract_kills"));}
+    boolean contractActive(){return data.getBoolean("contract_active");}
+    void setContractActive(boolean active){data.putBoolean("contract_active",active);}
+    Challenges.Spec contract(){return Challenges.generate(data.getLong("seed"),rank());}
+    void advanceContract(){data.putInt("rank",Math.min(Progression.MAX_LEVEL,rank()+1)); data.putInt("contract_kills",0);setContractActive(false);}
+    int incrementContract(){int k=Math.min(Integer.MAX_VALUE-1,kills())+1;data.putInt("contract_kills",k);return k;}
+    void awardEssence(long amount){long old=essence();data.putLong("essence",amount>Long.MAX_VALUE-old?Long.MAX_VALUE:old+amount);}
+    boolean spendEssence(long amount){if(essence()<amount)return false;data.putLong("essence",essence()-amount);return true;}
+    int awardXp(long amount){var next=Progression.addXp(level(),xp(),amount);data.putInt("level",next.level());data.putLong("xp",next.xp());return next.levelsGained();}
+    Skills.Pattern skill(){
+        try{return Skills.Pattern.parse(data.getString("form"),data.getString("element"),data.getString("tempo"),data.getString("rune"));}
+        catch(IllegalArgumentException ignored){return Skills.Pattern.starter();}
+    }
+    void setSkill(Skills.Pattern skill){
+        data.putString("form",skill.form().name());data.putString("element",skill.element().name());
+        data.putString("tempo",skill.tempo().name());data.putString("rune",skill.rune().name());
+    }
+    double mana(){long now=clock(),last=data.getLong("mana_clock");
+        double value=Math.clamp(data.getDouble("mana")+Math.max(0,now-last)*.16,0,100);
+        data.putDouble("mana",value);data.putLong("mana_clock",now);return value;}
+    long cooldownLeft(){return Math.max(0,data.getLong("ready_at")-clock());}
+    boolean payCast(int mana,int cooldown){
+        if(cooldownLeft()>0 || mana()<mana)return false;
+        data.putDouble("mana",Math.max(0,data.getDouble("mana")-mana));
+        data.putLong("ready_at",clock()+Math.max(1,cooldown));return true;
+    }
+}
