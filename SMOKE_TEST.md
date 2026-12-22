@@ -26,3 +26,10 @@ After `gradlew.bat build` succeeds, run the development client and verify:
 - Config disables each subsystem as expected; disable fallback drops in modpacks with their own gear economy.
 - Inspect vanilla and representative third-party items for metadata preservation; test with other combat mods to detect damage-event conflicts.
 - Stress test crowded combat; use a profiler instead of claiming performance improvements from architecture alone.
+
+## RPG hub update
+- Open K and switch all three tabs at common GUI scales.
+- Select each class and each slot, confirm the server snapshot updates; close/reopen, relog, verify persistence.
+- Cast each of the three slots using Z/X/C. Confirm mana, shared cooldown and weapon-tag rejection.
+- Confirm vanilla bows/crossbows can still be drawn and axes used normally.
+- Run both client and dedicated server. Check that no client classes load on the server.

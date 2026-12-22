@@ -1,4 +1,9 @@
 {
   "item.endless_ascendancy.invocation_focus": "Invocation Focus",
-  "itemGroup.endless_ascendancy": "Endless Ascendancy"
+  "itemGroup.endless_ascendancy": "Endless Ascendancy",
+  "key.categories.endless_ascendancy": "Endless Ascendancy",
+  "key.endless_ascendancy.menu": "Open RPG hub",
+  "key.endless_ascendancy.skill_1": "Cast class skill 1",
+  "key.endless_ascendancy.skill_2": "Cast class skill 2",
+  "key.endless_ascendancy.skill_3": "Cast class skill 3"
 }

@@ -51,6 +51,12 @@ final class PlayerProfile {
     double mana(){long now=clock(),last=data.getLong("mana_clock");
         double value=Math.clamp(data.getDouble("mana")+Math.max(0,now-last)*.16,0,100);
         data.putDouble("mana",value);data.putLong("mana_clock",now);return value;}
+    boolean allowNetworkInput(String name,int interval){
+        long now=clock();
+        if(data.contains(name)&&now>=data.getLong(name)&&now-data.getLong(name)<interval)return false;
+        data.putLong(name,now);
+        return true;
+    }
     long cooldownLeft(){return Math.max(0,data.getLong("ready_at")-clock());}
     boolean payCast(int mana,int cooldown){
         if(cooldownLeft()>0 || mana()<mana)return false;

@@ -120,6 +120,6 @@ final class Commands {
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,"/ea skill select "+(slot+1))));
             p.sendSystemMessage(line);
         }
-        return tell(p,"Hold a matching tagged weapon and right-click, or use /ea cast. Use /ea skill next to rotate skills.");
+        return tell(p,"Hold a matching tagged weapon and press Z, X or C, or use /ea cast. Press K for the RPG hub.");
     }
 }

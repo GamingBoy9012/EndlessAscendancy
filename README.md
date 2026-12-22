@@ -2,7 +2,15 @@
 
 Original NeoForge action-RPG overhaul for Minecraft 1.21.1. The long-term design is inspired by loot-driven ARPGs, but does not reproduce their content, assets, classes, levels, or interfaces.
 
-**Development milestone:** 0.2.0 Classes and Skill Tags (development preview). The independent rule engine has passed its tests, and the first GitHub CI run compiled the NeoForge source and created the mod JAR. Use a successful workflow release for installation; in-game verification is still required.
+**Development milestone:** 0.3.0 RPG Hub and Skill Controls (development preview). The independent rule engine has passed its tests, and the first GitHub CI run compiled the NeoForge source and created the mod JAR. Use a successful workflow release for installation; in-game verification is still required.
+
+## RPG hub and combat controls
+
+Press **K** to open the in-game RPG hub. The Character tab shows XP, mana, contract progress and active equipment bonuses. The Classes tab selects from the four original class kits; the Skills tab displays each fixed ability, its weapon requirement, and its behavior tags. Press **Z**, **X**, or **C** to cast the corresponding class skill. All four keys can be rebound in Minecraft's Controls settings under Endless Ascendancy.
+
+The client requests a small character snapshot only while the hub is open. Selection, damage, cooldown and resource validation remain server-side. Normal vanilla bow, crossbow and tool usage is preserved; use skill keybindings or /ea cast rather than right-clicking a sword, axe, or bow.
+
+The project takes general ARPG inspiration from [Mine and Slash by Robert Skalko](https://github.com/RobertSkalko/Mine-And-Slash-Rework), including the ideas of a central character hub, equipment modifiers, and weapon-gated skills. No Mine and Slash source code, assets, or content have been copied.
 
 ## Download development builds
 
@@ -47,8 +55,8 @@ The first Gradle import downloads dependencies and prepares Minecraft; allow it 
 4. Equip the gear and view its affix tooltip. Use `/ea stats` to see currently active bonuses.
 5. Hold a single damageable item and run `/ea infuse` to generate or reforge affixes for 8 essence. Existing enchantments and other custom item data are preserved.
 6. Craft an Invocation Focus: amethyst shard, redstone, and stick in a vertical line (in that order). The item also appears on the mod's creative tab.
-7. Hold the focus in your main hand and right click toward a hostile mob in range (or run `/ea cast`). Right click in the air to avoid interacting with blocks.
-8. Set a composite skill using TAB completion. Example: `/ea skill set nova frost rapid reach`.
+7. Press K, select your class and hold its required weapon in your main hand. Aim at hostile mobs and press Z, X, or C to cast. The Arcanist may also right-click its Invocation Focus.
+8. Select a fixed ability from the Skills tab or use `/ea skill select 2`.
 9. Start a generated contract with `/ea challenge start`. Check progress with `/ea challenge`. Completion grants XP, essence, and the next rank.
 
 ### Initial mechanics

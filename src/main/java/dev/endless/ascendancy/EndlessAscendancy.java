@@ -1,6 +1,7 @@
 package dev.endless.ascendancy;
 
 import dev.endless.ascendancy.game.GameHooks;
+import dev.endless.ascendancy.game.RpgNetwork;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.*;
@@ -35,6 +36,7 @@ public final class EndlessAscendancy {
     }
     public EndlessAscendancy(IEventBus bus,ModContainer mod){
         ITEMS.register(bus);TABS.register(bus);mod.registerConfig(ModConfig.Type.COMMON,CONFIG);
+        bus.addListener(RpgNetwork::register);
         NeoForge.EVENT_BUS.register(new GameHooks());
     }
 }

@@ -58,7 +58,7 @@ final class SkillCaster {
             }
         }finally{if(previous==null)CASTING.remove();else CASTING.set(previous);}
         if(drain>0)player.heal(Math.min(drain,player.getMaxHealth()*.12f));
-        player.displayClientMessage(Component.literal("Skill: "+skill.id()+" | hit "+hits+" | Mana "+(int)profile.mana()+"/100"),true);
+        player.displayClientMessage(Component.literal("Skill: "+profile.selectedSkill().name()+" | hit "+hits+" | Mana "+(int)profile.mana()+"/100"),true);
         return hits;
     }
     private static int fail(ServerPlayer player,String message){player.displayClientMessage(Component.literal(message),true);return 0;}

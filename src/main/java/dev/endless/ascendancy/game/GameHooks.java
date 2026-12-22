@@ -29,7 +29,9 @@ public final class GameHooks {
     @SubscribeEvent public void rightClick(PlayerInteractEvent.RightClickItem event){
         if(event.getHand()==InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer player){
             var profile=new PlayerProfile(player);
-            if(player.getMainHandItem().is(WeaponTags.of(profile.selectedSkill().weapon()))){
+            // Normal bows, crossbows and tools retain their native right-click behavior.
+            if(player.getMainHandItem().is(EndlessAscendancy.FOCUS.get())
+                && player.getMainHandItem().is(WeaponTags.of(profile.selectedSkill().weapon()))){
                 SkillCaster.cast(player);
                 event.setCanceled(true);
             }
