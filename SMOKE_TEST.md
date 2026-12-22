@@ -33,3 +33,12 @@ After `gradlew.bat build` succeeds, run the development client and verify:
 - Cast each of the three slots using Z/X/C. Confirm mana, shared cooldown and weapon-tag rejection.
 - Confirm vanilla bows/crossbows can still be drawn and axes used normally.
 - Run both client and dedicated server. Check that no client classes load on the server.
+
+## Mastery update
+- Existing characters retain level, experience, class and gear and have points equal to level minus one.
+- Allocate root ranks, then unlock branches at three earlier path ranks and capstones at eight.
+- Attempt allocation with no points, before requirements, and at max rank. None should consume a point.
+- Compare /ea stats and Character values before and after allocation; verify damage, recovery, mana, cooldown, XP and loot effects in appropriate paths.
+- Refund all, confirm points restored and other progress unchanged.
+- Save/relog/death/dedicated server: preserve ranks and enforce allocations on the server.
+- Verify Mastery page at different GUI scales; test disableMastery (enableMastery=false in common config).

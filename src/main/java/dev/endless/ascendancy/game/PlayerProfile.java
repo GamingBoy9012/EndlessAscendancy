@@ -51,6 +51,29 @@ final class PlayerProfile {
     double mana(){long now=clock(),last=data.getLong("mana_clock");
         double value=Math.clamp(data.getDouble("mana")+Math.max(0,now-last)*.16,0,100);
         data.putDouble("mana",value);data.putLong("mana_clock",now);return value;}
+    private static final String MASTERY="mastery";
+    int[] masteryRanks(){
+        var nodes=Mastery.Node.values();
+        int[] raw=new int[nodes.length];
+        if(data.contains(MASTERY)){
+            var ranks=data.getCompound(MASTERY);
+            for(var node:nodes)raw[node.ordinal()]=ranks.getInt(node.id());
+        }
+        return Mastery.sanitize(level(),raw);
+    }
+    boolean allocateMastery(Mastery.Node node){
+        int[] ranks=masteryRanks();
+        if(!Mastery.canAllocate(level(),ranks,node))return false;
+        ranks[node.ordinal()]++;
+        CompoundTag saved=new CompoundTag();
+        for(var n:Mastery.Node.values())if(ranks[n.ordinal()]>0)saved.putInt(n.id(),ranks[n.ordinal()]);
+        data.put(MASTERY,saved);
+        return true;
+    }
+    void refundMastery(){data.remove(MASTERY);}
+    void addMastery(Affixes.Totals totals){
+        if(data.contains(MASTERY))Mastery.contribute(totals,masteryRanks());
+    }
     boolean allowNetworkInput(String name,int interval){
         long now=clock();
         if(data.contains(name)&&now>=data.getLong(name)&&now-data.getLong(name)<interval)return false;

@@ -24,7 +24,7 @@ public final class EndlessAscendancy {
         .displayItems((p,o)->o.accept(FOCUS.get())).build());
     public static final ModConfigSpec CONFIG;
     public static final ModConfigSpec.DoubleValue GEAR_CHANCE;
-    public static final ModConfigSpec.BooleanValue FALLBACK_DROPS, ENABLE_SKILLS, ENABLE_AFFIXES, ENABLE_CONTRACTS;
+    public static final ModConfigSpec.BooleanValue FALLBACK_DROPS, ENABLE_SKILLS, ENABLE_AFFIXES, ENABLE_CONTRACTS, ENABLE_MASTERY;
     static{
         var b=new ModConfigSpec.Builder();
         GEAR_CHANCE=b.comment("Chance for an eligible hostile kill to produce one affixed item.").defineInRange("gearDropChance",.12,0.,1.);
@@ -32,6 +32,7 @@ public final class EndlessAscendancy {
         ENABLE_SKILLS=b.define("enableSkills",true);
         ENABLE_AFFIXES=b.define("enableAffixes",true);
         ENABLE_CONTRACTS=b.define("enableContracts",true);
+        ENABLE_MASTERY=b.define("enableMastery",true);
         CONFIG=b.build();
     }
     public EndlessAscendancy(IEventBus bus,ModContainer mod){

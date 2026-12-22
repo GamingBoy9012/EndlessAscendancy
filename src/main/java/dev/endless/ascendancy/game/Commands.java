@@ -47,10 +47,10 @@ final class Commands {
     private static int profile(ServerPlayer p){
         var profile=new PlayerProfile(p);
         return tell(p,"Ascendancy level "+profile.level()+" | XP "+profile.xp()+"/"+Progression.threshold(profile.level())
-            +" | Essence "+profile.essence()+" | Rank "+profile.rank()+" | Mana "+(int)profile.mana()+"/100");
+            +" | Essence "+profile.essence()+" | Rank "+profile.rank()+" | Mana "+(int)profile.mana()+"/100 | Mastery points "+Mastery.available(profile.level(),profile.masteryRanks()));
     }
     private static int stats(ServerPlayer p){
-        var stats=GameHooks.totals(p);StringBuilder message=new StringBuilder("Active equipment bonuses:");
+        var stats=GameHooks.totals(p);StringBuilder message=new StringBuilder("Active character bonuses:");
         for(var s:Affixes.Stat.values())if(stats.get(s)>0)message.append("\n").append(s.label).append(": ").append(String.format(Locale.ROOT,"%.1f%%",stats.get(s)*100));
         return tell(p,message.toString());
     }

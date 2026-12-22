@@ -47,6 +47,23 @@ public final class CoreChecks {
                 check(skill.name()!=null&&!skill.name().isBlank(),"skill has a name");
             }
         }
+        int[] raw=new int[Mastery.Node.values().length];
+        check(!Mastery.canAllocate(1,raw,Mastery.Node.SHARPENED_EDGE),"no starting points");
+        check(Mastery.canAllocate(2,raw,Mastery.Node.SHARPENED_EDGE),"level earns point");
+        check(!Mastery.canAllocate(100,raw,Mastery.Node.KEEN_FOCUS),"prerequisite gate");
+        raw[Mastery.Node.SHARPENED_EDGE.ordinal()]=3;
+        check(Mastery.canAllocate(5,raw,Mastery.Node.KEEN_FOCUS),"branch unlock");
+        check(!Mastery.canAllocate(100,raw,Mastery.Node.WAR_RHYTHM),"capstone gate");
+        raw[Mastery.Node.KEEN_FOCUS.ordinal()]=4;
+        raw[Mastery.Node.HEAVY_HAND.ordinal()]=1;
+        check(Mastery.canAllocate(10,raw,Mastery.Node.WAR_RHYTHM),"capstone unlock");
+        raw[Mastery.Node.WAR_RHYTHM.ordinal()]=Integer.MAX_VALUE;
+        int[] normalized=Mastery.sanitize(10,raw);
+        check(Mastery.spent(normalized)==9&&Mastery.rank(normalized,Mastery.Node.WAR_RHYTHM)==1,"budget and rank normalization");
+        check(Mastery.available(10,normalized)==0,"spent budget");
+        var masteryTotals=new Affixes.Totals();Mastery.contribute(masteryTotals,normalized);
+        check(Math.abs(masteryTotals.get(Affixes.Stat.POWER)-.079)<.00001,"mastery stat integration");
+        check(Mastery.spent(new int[Mastery.Node.values().length])==0,"full refund");
         var level=Progression.addXp(1,0,70);check(level.level()==2&&level.xp()==0,"level boundary");
         level=Progression.addXp(1,0,159);check(level.level()==2&&level.xp()==89,"carry XP");
         level=Progression.addXp(1,0,160);check(level.level()==3&&level.xp()==0,"multiple level gain");
@@ -56,6 +73,6 @@ public final class CoreChecks {
             check(challenge.equals(Challenges.generate(5,i)),"deterministic challenge");
             check(challenge.target()>0&&challenge.rewardEssence()>0,"challenge values");
         }
-        System.out.println("PASS: 100,000 gear generations ("+count+" rolls), "+identities.size()+" affix identities, "+patterns.size()+" skill patterns, "+Classes.skillCount()+" fixed class skills, 10,000 challenge ranks, XP overflow and affix predicates.");
+        System.out.println("PASS: 100,000 gear generations ("+count+" rolls), "+identities.size()+" affix identities, "+patterns.size()+" skill patterns, "+Classes.skillCount()+" fixed class skills, 10,000 challenge ranks, mastery prerequisites, point budget and contribution math, XP overflow and affix predicates.");
     }
 }

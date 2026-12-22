@@ -86,6 +86,9 @@ public final class Affixes {
         public void add(Gear gear, Context context) {
             for(Roll roll:gear.rolls) if(roll.condition.matches(context)) values[roll.stat.ordinal()]+=roll.value();
         }
+        public void addStat(Stat stat,double value){
+            if(Double.isFinite(value)&&value>0)values[stat.ordinal()]+=value;
+        }
         public double get(Stat stat) { return Math.min(stat.cap,values[stat.ordinal()]); }
     }
 }

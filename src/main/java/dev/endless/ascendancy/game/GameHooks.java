@@ -20,7 +20,11 @@ import net.neoforged.neoforge.event.entity.living.*;
 import net.neoforged.neoforge.event.entity.player.*;
 
 public final class GameHooks {
-    static Affixes.Totals totals(ServerPlayer player){return EndlessAscendancy.ENABLE_AFFIXES.get()?GearData.totals(player):new Affixes.Totals();}
+    static Affixes.Totals totals(ServerPlayer player){
+        var total=EndlessAscendancy.ENABLE_AFFIXES.get()?GearData.totals(player):new Affixes.Totals();
+        if(EndlessAscendancy.ENABLE_MASTERY.get())new PlayerProfile(player).addMastery(total);
+        return total;
+    }
     static boolean hostile(LivingEntity mob){return mob instanceof Enemy;}
     static final Item[] FALLBACK={Items.IRON_SWORD,Items.IRON_AXE,Items.BOW,Items.IRON_HELMET,Items.IRON_CHESTPLATE,Items.IRON_LEGGINGS,Items.IRON_BOOTS,Items.CROSSBOW};
 
@@ -39,7 +43,7 @@ public final class GameHooks {
     }
     @SubscribeEvent(priority=EventPriority.LOW)
     public void incoming(LivingIncomingDamageEvent event){
-        if(!EndlessAscendancy.ENABLE_AFFIXES.get())return;
+        if(!EndlessAscendancy.ENABLE_AFFIXES.get()&&!EndlessAscendancy.ENABLE_MASTERY.get())return;
         double amount=event.getAmount(), original=amount;
         if(amount<=0||!Double.isFinite(amount))return;
         if(event.getEntity() instanceof ServerPlayer player && event.getSource().getEntity() instanceof Enemy){
@@ -65,7 +69,7 @@ public final class GameHooks {
         profile.awardEssence(1);
         float heal=(float)(player.getMaxHealth()*stats.get(Stat.RECOVERY));
         if(heal>0)player.heal(heal);
-        if(levelups>0)player.sendSystemMessage(Component.literal("Ascendancy level "+profile.level()+"!").withStyle(ChatFormatting.GOLD));
+        if(levelups>0)player.sendSystemMessage(Component.literal("Ascendancy level "+profile.level()+"! Mastery points available: "+Mastery.available(profile.level(),profile.masteryRanks())).withStyle(ChatFormatting.GOLD));
         if(EndlessAscendancy.ENABLE_CONTRACTS.get()&&profile.contractActive()){
             var contract=profile.contract();
             long time=Math.floorMod(player.serverLevel().getDayTime(),24000L);

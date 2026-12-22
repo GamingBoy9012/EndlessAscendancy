@@ -3,6 +3,7 @@ package dev.endless.ascendancy.client;
 import dev.endless.ascendancy.EndlessAscendancy;
 import dev.endless.ascendancy.core.Affixes;
 import dev.endless.ascendancy.core.Classes;
+import dev.endless.ascendancy.core.Mastery;
 import dev.endless.ascendancy.game.RpgNetwork;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -15,11 +16,16 @@ import java.util.Locale;
 
 /** Original, compact RPG hub. All values displayed here are returned by the server. */
 public final class AscendancyScreen extends Screen {
-    private enum Page { CHARACTER, CLASSES, SKILLS }
+    private enum Page { CHARACTER, CLASSES, SKILLS, MASTERY }
     private final int GOLD=0xFFF1CC83, TEAL=0xFF7CE3D2, LIGHT=0xFFE6EDF3, MUTED=0xFF9AAABC;
     private Page page=Page.CHARACTER;
     private int left,top,panelW,panelH,ticks,builtClass=-1;
     private boolean requested;
+    private Mastery.Path path=Mastery.Path.MIGHT;
+    private Mastery.Node selectedNode=Mastery.Node.SHARPENED_EDGE;
+    private Button allocateButton,refundButton;
+    private RpgNetwork.Snapshot previousMasteryView;
+
     private static final String[] STAT_LABELS={"Attack damage","Critical chance","Guard","Life leech","Experience gain","Kill recovery","Skill damage","Skill haste","Mana efficiency","Loot chance"};
     public AscendancyScreen(){super(Component.literal("Endless Ascendancy"));}
     private void request(int operation,int value){
@@ -28,10 +34,11 @@ public final class AscendancyScreen extends Screen {
     @Override protected void init(){
         panelW=Math.min(424,width-12);panelH=Math.min(242,height-12);
         left=(width-panelW)/2;top=(height-panelH)/2;
-        int tabW=(panelW-20)/3;
-        addRenderableWidget(Button.builder(Component.literal("Character"),b->change(Page.CHARACTER)).bounds(left+8,top+24,tabW,19).build());
-        addRenderableWidget(Button.builder(Component.literal("Classes"),b->change(Page.CLASSES)).bounds(left+10+tabW,top+24,tabW,19).build());
-        addRenderableWidget(Button.builder(Component.literal("Skills"),b->change(Page.SKILLS)).bounds(left+12+tabW*2,top+24,tabW,19).build());
+        int tabW=(panelW-20)/4;
+        String[] names={"Character","Classes","Skills","Mastery"};
+        for(Page tab:Page.values())
+            addRenderableWidget(Button.builder(Component.literal(names[tab.ordinal()]),b->change(tab))
+                .bounds(left+8+tab.ordinal()*(tabW+1),top+24,tabW,19).build());
         addRenderableWidget(Button.builder(Component.literal("Close"),b->onClose()).bounds(left+panelW-68,top+panelH-23,60,18).build());
         var view=RpgNetwork.view();
         builtClass=view==null?-1:view.archetype();
@@ -51,6 +58,7 @@ public final class AscendancyScreen extends Screen {
                     .bounds(left+8,top+52+i*row,lw,row-4).build());
             }
         }
+        if(page==Page.MASTERY)masteryWidgets();
         if(!requested){requested=true;request(RpgNetwork.INSPECT,0);}
     }
     private void change(Page next){page=next;clearWidgets();init();}
@@ -59,6 +67,7 @@ public final class AscendancyScreen extends Screen {
         if(++ticks%20==0)request(RpgNetwork.INSPECT,0);
         var view=RpgNetwork.view();
         if(view!=null&&view.archetype()!=builtClass&&page==Page.SKILLS){clearWidgets();init();}
+        if(page==Page.MASTERY&&view!=previousMasteryView)refreshMasteryWidgets(view);
     }
     private void text(GuiGraphics g,String s,int x,int y,int color){g.drawString(font,s,x,y,color,false);}
     private void line(GuiGraphics g,int x,int y,int w){g.fill(x,y,x+w,y+1,0xFF344558);}
@@ -85,8 +94,8 @@ public final class AscendancyScreen extends Screen {
         g.fill(left,top,left+panelW,top+20,0xFF1B2A3A);
         g.fill(left,top,left+3,top+20,TEAL);
         text(g,"ENDLESS ASCENDANCY",left+10,top+6,GOLD);
-        int tabW=(panelW-20)/3;
-        g.fill(left+8+page.ordinal()*(tabW+2),top+44,left+8+page.ordinal()*(tabW+2)+tabW,top+46,TEAL);
+        int tabW=(panelW-20)/4;
+        g.fill(left+8+page.ordinal()*(tabW+1),top+44,left+8+page.ordinal()*(tabW+1)+tabW,top+46,TEAL);
         var view=RpgNetwork.view();
         if(view==null){
             text(g,"Waiting for character data...",left+10,top+58,MUTED);
@@ -94,6 +103,7 @@ public final class AscendancyScreen extends Screen {
             case CHARACTER -> character(g,view);
             case CLASSES -> classes(g,view);
             case SKILLS -> skills(g,view);
+            case MASTERY -> mastery(g,view);
         }
         line(g,left+8,top+panelH-28,panelW-16);
         if(view!=null)clipped(g,view.characterClass().title()+"  |  Level "+compact(view.level())+"  |  Rank "+compact(view.rank()),left+10,top+panelH-19,panelW-88,MUTED);
@@ -115,7 +125,7 @@ public final class AscendancyScreen extends Screen {
         String contract=(v.contractActive()?"Contract ":"Contract paused ")+v.contractKills()+"/"+v.contractTarget();
         clipped(g,contract,x+w/2,y,w/2,MUTED);
         y+=13;
-        text(g,"Active equipment bonuses",x,y,GOLD);
+        text(g,"Active character bonuses",x,y,GOLD);
         y+=12;
         int cellW=w/2, available=top+panelH-29-y;
         int row=Math.max(10,Math.min(15,available/5));
@@ -157,5 +167,79 @@ public final class AscendancyScreen extends Screen {
         clipped(g,p.element().name()+" • "+p.form().name()+" • "+p.tempo().name(),x,y,w,MUTED);y+=12;
         clipped(g,"Rune: "+p.rune().name(),x,y,w,MUTED);y+=12;
         if(v.cooldown()>0&&y<top+panelH-30)text(g,"Recharging",x,y,0xFFF1CC83);
+    }
+    private int graphWidth(){return Math.max(110,(panelW-24)/2);}
+    private int nodeWidth(){return Math.min(94,(graphWidth()-9)/2);}
+    private int nodeX(int i){
+        int x=left+8,w=graphWidth(),nw=nodeWidth();
+        return i==1?x:i==2?x+w-nw:x+(w-nw)/2;
+    }
+    private int nodeY(int i){
+        int row=Math.max(25,Math.min(45,(panelH-130)/2));
+        int tier=i==0?0:i==3?2:1;
+        return top+76+tier*row;
+    }
+    private int detailX(){return left+graphWidth()+18;}
+    private int detailW(){return panelW-graphWidth()-26;}
+    private void masteryWidgets(){
+        int pw=(panelW-20)/4;
+        for(Mastery.Path option:Mastery.Path.values()){
+            addRenderableWidget(Button.builder(Component.literal(option.title),b->{
+                path=option;selectedNode=option.nodes()[0];clearWidgets();init();
+            }).bounds(left+8+option.ordinal()*(pw+1),top+50,pw,18).build());
+        }
+        Mastery.Node[] nodes=path.nodes();
+        for(int i=0;i<nodes.length;i++){
+            Mastery.Node node=nodes[i];
+            String label=font.plainSubstrByWidth(node.title,nodeWidth()-6);
+            addRenderableWidget(Button.builder(Component.literal(label),b->{
+                selectedNode=node;refreshMasteryWidgets(RpgNetwork.view());
+            }).bounds(nodeX(i),nodeY(i),nodeWidth(),18).build());
+        }
+        int dx=detailX(),dw=detailW();
+        allocateButton=addRenderableWidget(Button.builder(Component.literal("Allocate +1"),b->request(RpgNetwork.ALLOCATE_MASTERY,selectedNode.ordinal()))
+            .bounds(dx,top+panelH-67,dw,18).build());
+        refundButton=addRenderableWidget(Button.builder(Component.literal("Refund all points"),b->request(RpgNetwork.REFUND_MASTERY,0))
+            .bounds(dx,top+panelH-47,dw,18).build());
+        refreshMasteryWidgets(RpgNetwork.view());
+    }
+    private void refreshMasteryWidgets(RpgNetwork.Snapshot v){
+        previousMasteryView=v;
+        if(allocateButton!=null)allocateButton.active=v!=null&&v.canAllocate(selectedNode);
+        if(refundButton!=null)refundButton.active=v!=null&&Mastery.spent(v.masteryRanks())>0;
+    }
+    private void mastery(GuiGraphics g,RpgNetwork.Snapshot v){
+        int nw=nodeWidth(),dx=detailX(),dy=top+76,dw=detailW();
+        int rootCenter=nodeX(0)+nw/2,leftCenter=nodeX(1)+nw/2,rightCenter=nodeX(2)+nw/2;
+        int rootBottom=nodeY(0)+18,branchTop=nodeY(1),splitY=(rootBottom+branchTop)/2;
+        int branchBottom=nodeY(1)+18,capTop=nodeY(3),joinY=(branchBottom+capTop)/2;
+        int link=0xFF42596C;
+        g.fill(rootCenter,rootBottom,rootCenter+1,splitY+1,link);
+        g.fill(leftCenter,splitY,rightCenter+1,splitY+1,link);
+        g.fill(leftCenter,splitY,leftCenter+1,branchTop,link);
+        g.fill(rightCenter,splitY,rightCenter+1,branchTop,link);
+        g.fill(leftCenter,branchBottom,leftCenter+1,joinY+1,link);
+        g.fill(rightCenter,branchBottom,rightCenter+1,joinY+1,link);
+        g.fill(leftCenter,joinY,rightCenter+1,joinY+1,link);
+        g.fill(rootCenter,joinY,rootCenter+1,capTop,link);
+        int pw=(panelW-20)/4;
+        g.fill(left+8+path.ordinal()*(pw+1),top+69,left+8+path.ordinal()*(pw+1)+pw,top+71,TEAL);
+        var nodes=path.nodes();
+        for(int i=0;i<nodes.length;i++){
+            Mastery.Node node=nodes[i];int x=nodeX(i),y=nodeY(i);
+            int rank=v.talentRank(node);
+            if(node==selectedNode)g.fill(x-2,y-2,x+nw+2,y+20,TEAL);
+            int color=rank>0?TEAL:Mastery.prior(v.masteryRanks(),node)>=node.requiredPrior?LIGHT:MUTED;
+            String rankText=rank+"/"+node.maxRank;
+            int tx=x+nw-font.width(rankText);
+            text(g,rankText,tx,y+19,color);
+        }
+        g.fill(dx-5,dy-2,dx-4,top+panelH-30,0xFF344558);
+        clipped(g,selectedNode.title,dx,dy,dw,GOLD);dy+=12;
+        clipped(g,"Points: "+compact(v.masteryPoints())+"  |  Rank "+v.talentRank(selectedNode)+"/"+selectedNode.maxRank,dx,dy,dw,TEAL);dy+=13;
+        dy=wrap(g,String.format(Locale.ROOT,"+%.1f%% %s per rank",selectedNode.perRank*100,selectedNode.stat.label),dx,dy,dw,LIGHT,2)+2;
+        if(selectedNode.requiredPrior>0&&dy<top+panelH-77)
+            wrap(g,"Requires "+selectedNode.requiredPrior+" earlier "+path.title+" ranks ("+Mastery.prior(v.masteryRanks(),selectedNode)+")",dx,dy,dw,MUTED,2);
+        else if(!v.masteryEnabled&&dy<top+panelH-77)clipped(g,"Mastery disabled by server",dx,dy,dw,0xFFF39B87);
     }
 }

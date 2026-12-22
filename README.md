@@ -2,11 +2,15 @@
 
 Original NeoForge action-RPG overhaul for Minecraft 1.21.1. The long-term design is inspired by loot-driven ARPGs, but does not reproduce their content, assets, classes, levels, or interfaces.
 
-**Development milestone:** 0.3.0 RPG Hub and Skill Controls (development preview). The independent rule engine has passed its tests, and the first GitHub CI run compiled the NeoForge source and created the mod JAR. Use a successful workflow release for installation; in-game verification is still required.
+**Development milestone:** 0.4.0 Mastery and Character Stats (development preview). The independent rule engine has passed its tests, and the first GitHub CI run compiled the NeoForge source and created the mod JAR. Use a successful workflow release for installation; in-game verification is still required.
+
+## Mastery — new progression
+
+Press K and open Mastery. Each RPG level earned after level one grants a point, including levels from existing worlds. Four shared paths each provide four rankable nodes, with earlier path ranks unlocking branches and capstones. Select a node and click Allocate +1 to spend a point. Refund all points restores the allocation budget without losing levels, XP, items or essence. Mastery and gear bonuses feed into the same actual character calculations and shared caps. A server config can disable the system.
 
 ## RPG hub and combat controls
 
-Press **K** to open the in-game RPG hub. The Character tab shows XP, mana, contract progress and active equipment bonuses. The Classes tab selects from the four original class kits; the Skills tab displays each fixed ability, its weapon requirement, and its behavior tags. Press **Z**, **X**, or **C** to cast the corresponding class skill. All four keys can be rebound in Minecraft's Controls settings under Endless Ascendancy.
+Press **K** to open the in-game RPG hub. The Character tab shows XP, mana, contract progress and active equipment bonuses. The Mastery tab provides passive progression; the Classes tab selects from the four original class kits; the Skills tab displays each fixed ability, its weapon requirement, and its behavior tags. Press **Z**, **X**, or **C** to cast the corresponding class skill. All four keys can be rebound in Minecraft's Controls settings under Endless Ascendancy.
 
 The client requests a small character snapshot only while the hub is open. Selection, damage, cooldown and resource validation remain server-side. Normal vanilla bow, crossbow and tool usage is preserved; use skill keybindings or /ea cast rather than right-clicking a sword, axe, or bow.
 
